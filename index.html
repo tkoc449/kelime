@@ -141,10 +141,21 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(var(--ink) 70
 .revealed .ans button{opacity:1;pointer-events:auto}
 .ans .no{background:var(--no)} .ans .ok{background:var(--ok)}
 .ans button:active{transform:scale(.97)}
-.know{display:none;margin-top:8px;width:100%;padding:12px;border-radius:14px;font-weight:800;font-size:14px;
-  color:var(--know);border:1.5px dashed var(--know);opacity:.35;pointer-events:none}
+.know{display:none;margin-top:9px;width:100%;padding:13px;border-radius:16px;font-weight:800;font-size:15px;
+  color:#fff;background:var(--know);opacity:.35;pointer-events:none}
+.know small{display:block;font-weight:700;font-size:11.5px;opacity:.85;margin-top:2px}
 .revealed .know{opacity:1;pointer-events:auto}
 .know.show{display:block}
+.chip.sel{background:var(--txt);color:var(--ink);border-color:var(--txt)}
+.bulkbtn{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--ink2);border:1px solid var(--ink3);
+  font-weight:800;font-size:13px;color:var(--mut)}
+.bulkbar{display:none;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;
+  background:var(--ink2);border:1px solid var(--ink3);border-radius:14px;padding:10px}
+.bulkbar.on{display:flex}
+.bulkbar b{font-size:13px;font-weight:800;margin-right:2px}
+.bulkbar button{padding:9px 12px;border-radius:11px;font-weight:800;font-size:13px;background:var(--ink3);color:var(--txt)}
+.bulkbar button.ok{background:var(--ok);color:#fff}
+.bulkbar button.no{background:var(--no);color:#fff}
 .tapnote{text-align:center;color:var(--mut);font-weight:700;font-size:13px;margin-top:10px}
 
 #done .wrap{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -213,6 +224,14 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(var(--ink) 70
       <h1 id="uName"></h1>
       <p id="uDesc"></p>
     </div>
+    <button class="bulkbtn" id="btnBulk">✓ Toplu işaretle</button>
+    <div class="bulkbar" id="bulkBar">
+      <b id="bulkN">0 seçili</b>
+      <button id="bulkAll">Tümünü seç</button>
+      <button class="ok" id="bulkOk">Biliyorum</button>
+      <button class="no" id="bulkNo">Bilmiyorum</button>
+      <button id="bulkCancel">Vazgeç</button>
+    </div>
     <div class="gtitle red">Bilmediklerim <span class="n" id="uNoN"></span></div>
     <div class="chips" id="uNoChips"></div>
     <div class="gtitle grn">Bildiklerim <span class="n" id="uOkN"></span></div>
@@ -262,7 +281,7 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(var(--ink) 70
       <button class="no" id="btnNo">Bilemedim</button>
       <button class="ok" id="btnOk">Bildim</button>
     </div>
-    <button class="know" id="btnKnow">Zaten biliyorum → 30 gün sonra sor</button>
+    <button class="know" id="btnKnow">Biliyorum, atla<small>60 gün sonra bir kez kontrol eder</small></button>
     <div class="tapnote">karta dokun → çevir · tekrar dokun → geri</div>
   </div>
 </section>
@@ -273,7 +292,8 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(var(--ink) 70
     <svg class="bigring" viewBox="0 0 150 150"><circle class="bg" cx="75" cy="75" r="66"/><circle class="fg" id="doneRing" cx="75" cy="75" r="66" stroke-dasharray="414.7" stroke-dashoffset="414.7"/></svg>
     <h1 id="doneTitle">Deste bitti!</h1>
     <p id="doneStats"></p>
-    <button class="cta" id="btnDoneHome">Haritaya dön</button>
+    <button class="cta" id="btnMore">Devam et</button>
+    <button class="cta ghost" id="btnDoneHome" style="margin-top:8px">Haritaya dön</button>
   </div>
 </section>
 
@@ -285,6 +305,9 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(var(--ink) 70
     <div class="set">
       <div class="row"><div class="l"><b>Günlük yeni kart</b><span>Sınırı sen belirlersin — ∞ = sınırsız</span></div>
         <div class="stepper"><button id="npMinus">−</button><span class="mono" id="npVal">30</span><button id="npPlus">+</button></div>
+      </div>
+      <div class="row"><div class="l"><b>Günlük tekrar tavanı</b><span>Bir günde en fazla kaç eski kart sorulsun</span></div>
+        <div class="stepper"><button id="rvMinus">−</button><span class="mono" id="rvVal">50</span><button id="rvPlus">+</button></div>
       </div>
     </div>
     <div class="set">
@@ -301,8 +324,9 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(var(--ink) 70
     </div>
     <p style="color:var(--mut);font-size:12.5px;font-weight:600;line-height:1.6;padding:4px 2px">
       EN→TR ve TR→EN ayrı ilerler: her yönün kendi takvimi var. SRS aralıkları 1 · 3 · 7 · 14 · 30 · 60 gün;
-      "Bildim" üst basamağa taşır, "Bilemedim" başa döndürür, "Zaten biliyorum" 30 güne atar.
-      Haftada bir yedek almayı unutma.
+      "Bildim" üst basamağa taşır, "Bilemedim" başa döndürür, "Biliyorum, atla" doğrudan 60 güne atar.
+      Tekrar kuyruğunda her zaman önce bilmediklerin sorulur. Bildiğin kelimeleri toplu temizlemek için
+      ünite ekranındaki "Toplu işaretle"yi kullan. Haftada bir yedek almayı unutma.
     </p>
   </div>
 </section>
@@ -314,10 +338,12 @@ const DATA = {"units":[{"n":1,"name":"Isınma","desc":"Zaten bildiğin çekirdek
 /* ================= state ================= */
 const INT=[1,3,7,14,30,60], MATURE=3, SESSION_SIZE=15;
 const NP_VALUES=[10,15,20,25,30,40,50,75,100,999];
+const RV_VALUES=[20,30,50,75,100,150,999];
+const MAX_REPEAT=2;
 const KEY='kelime_v1';
 const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 let S=load();
-function fresh(){return {v:2,cards:{},settings:{mode:'entr',newPerDay:30},
+function fresh(){return {v:2,cards:{},settings:{mode:'entr',newPerDay:30,revPerDay:50},
   streak:{count:0,last:0,best:0},daily:{day:today(),newDone:0,revDone:0}}}
 function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cards)return migrate(s)}catch(e){}
@@ -327,7 +353,8 @@ function migrate(s){
   if(!s.streak)s.streak={count:0,last:0,best:0};
   if(!s.streak.best)s.streak.best=s.streak.count||0;
   if(!s.daily)s.daily={day:today(),newDone:0,revDone:0};
-  if(!s.settings)s.settings={mode:'entr',newPerDay:30};
+  if(!s.settings)s.settings={mode:'entr',newPerDay:30,revPerDay:50};
+  if(!RV_VALUES.includes(s.settings.revPerDay))s.settings.revPerDay=50;
   if(s.settings.mode!=='entr'&&s.settings.mode!=='tren')s.settings.mode='entr';
   if(!NP_VALUES.includes(s.settings.newPerDay))s.settings.newPerDay=30;
   if(s.v!==2){ // v1 -> v2: tek durumdan iki yönlü duruma
@@ -360,6 +387,8 @@ const dueList=()=>cards.filter(c=>{const s=st(c.id);return s&&s[1]<=today()});
 const unitSeen=n=>byUnit[n].filter(c=>st(c.id)).length;
 const unitKnown=n=>byUnit[n].filter(c=>isKnown(st(c.id))).length;
 const newBudget=()=>S.settings.newPerDay>=999?Infinity:Math.max(0,S.settings.newPerDay-S.daily.newDone);
+const revBudget=()=>S.settings.revPerDay>=999?Infinity:Math.max(0,S.settings.revPerDay-S.daily.revDone);
+function sortDue(a){shuffle(a);a.sort((x,y)=>st(x.id)[0]-st(y.id)[0]);return a}
 
 /* ================= ui helpers ================= */
 const $=id=>document.getElementById(id);
@@ -422,15 +451,34 @@ $('modeTr').onclick=()=>{S.settings.mode='tren';save();renderHome()};
 
 /* ================= unit ================= */
 let curUnit=null;
+let bulkMode=false, sel=new Set();
 function chipsInto(el,list,cls){
   el.innerHTML='';
   if(!list.length){el.innerHTML='<span class="empty">— boş —</span>';return}
   list.forEach(c=>{
     const s=st(c.id);
-    const d=document.createElement('span');
-    d.className='chip'+(c.g?' g':'')+(cls?' '+cls:'')+((s&&s[0]>=MATURE)?' done':'');
-    d.textContent=c.display;el.appendChild(d);
+    const d=document.createElement('button');
+    d.className='chip'+(c.g?' g':'')+(cls?' '+cls:'')+((s&&s[0]>=MATURE)?' done':'')+(sel.has(c.id)?' sel':'');
+    d.textContent=c.display;
+    d.onclick=()=>{
+      if(!bulkMode)return;
+      sel.has(c.id)?sel.delete(c.id):sel.add(c.id);
+      d.classList.toggle('sel');renderBulkBar();
+    };
+    el.appendChild(d);
   });
+}
+function renderBulkBar(){
+  $('bulkBar').classList.toggle('on',bulkMode);
+  $('btnBulk').textContent=bulkMode?'✕ Seçimi kapat':'✓ Toplu işaretle';
+  $('bulkN').textContent=sel.size+' seçili';
+}
+function bulkApply(known){
+  if(!sel.size){toast('Önce kelime seç');return}
+  const t=today(),n=sel.size;
+  sel.forEach(id=>{ known?setSt(id,5,t+INT[5]):setSt(id,0,t+1) });
+  save();sel.clear();bulkMode=false;openUnit(curUnit);
+  toast(known?n+' kelime 60 güne atıldı':n+' kelime yarın sorulacak');
 }
 function openUnit(n){
   curUnit=n;const u=units.find(x=>x.n===n);
@@ -449,12 +497,18 @@ function openUnit(n){
   $('btnUnit').innerHTML='Bu üniteyi çalış'+(sub.length?`<small>${sub.join(' · ')}</small>`:'<small>şu an sırada kart yok</small>');
   $('btnUnit').disabled=!dueU&&!canNew;
   $('btnUnit').className='cta'+(u.level==='A2'?' sea':'');
-  $('btnUnit').onclick=()=>startSession(buildQueue({unit:n}));
+  $('btnUnit').onclick=()=>startSession(buildQueue({unit:n}),{unit:n});
+  renderBulkBar();
   $('btnUnitNo').style.display=no.length?'block':'none';
-  $('btnUnitNo').onclick=()=>startSession(shuffle(no.slice()).slice(0,SESSION_SIZE));
+  $('btnUnitNo').onclick=()=>startSession(shuffle(no.slice()).slice(0,SESSION_SIZE),{fixed:true});
   show('unit');
 }
-$('backHome').onclick=()=>{renderHome();show('home')};
+$('backHome').onclick=()=>{bulkMode=false;sel.clear();renderHome();show('home')};
+$('btnBulk').onclick=()=>{bulkMode=!bulkMode;if(!bulkMode)sel.clear();openUnit(curUnit)};
+$('bulkCancel').onclick=()=>{bulkMode=false;sel.clear();openUnit(curUnit)};
+$('bulkAll').onclick=()=>{byUnit[curUnit].forEach(c=>sel.add(c.id));openUnit(curUnit)};
+$('bulkOk').onclick=()=>bulkApply(true);
+$('bulkNo').onclick=()=>bulkApply(false);
 
 /* ================= global word lists ================= */
 function openWords(kind){
@@ -464,7 +518,7 @@ function openWords(kind){
   chipsInto($('wChips'),list,kind==='no'?'no':'ok');
   const b=$('btnWords');
   if(kind==='no'&&list.length){b.style.display='block';b.textContent='Bilmediklerimi çalış';
-    b.onclick=()=>startSession(shuffle(list.slice()).slice(0,SESSION_SIZE))}
+    b.onclick=()=>startSession(shuffle(list.slice()).slice(0,SESSION_SIZE),{fixed:true})}
   else b.style.display='none';
   show('words');
 }
@@ -492,21 +546,36 @@ function buildQueue(opt){
   }else{
     due=dueList();freshC=nextNewCards(SESSION_SIZE);
   }
-  shuffle(due);
-  const q=due.slice(0,SESSION_SIZE);
+  sortDue(due);
+  const rb=revBudget();
+  const q=due.slice(0,Math.min(SESSION_SIZE,rb===Infinity?SESSION_SIZE:rb));
   const room=SESSION_SIZE-q.length;
-  if(due.length<=q.length&&room>0){
+  if(room>0){
     const nb=newBudget();
     q.push(...freshC.slice(0,Math.min(room,nb===Infinity?room:nb)));
   }
   return q;
 }
+function topUp(n){
+  if(scope&&scope.fixed)return 0;
+  const inQ=new Set(Q.map(c=>c.id)),t=today();
+  const base=scope&&scope.unit?byUnit[scope.unit]:cards;
+  const due=base.filter(c=>{const s=st(c.id);return s&&s[1]<=t&&!inQ.has(c.id)});
+  sortDue(due);
+  const rb=revBudget();
+  let add=due.slice(0,Math.min(n,rb===Infinity?n:rb));
+  if(add.length<n&&newBudget()>0){
+    add=add.concat(base.filter(c=>!st(c.id)&&!inQ.has(c.id)).slice(0,n-add.length));
+  }
+  if(add.length){Q.push(...add);$('prog').innerHTML=Q.map(()=>'<i></i>').join('')}
+  return add.length;
+}
 
 /* ================= session ================= */
-let Q=[],qi=0,results=[],curCard=null,failedIn=new Set();
-function startSession(q){
+let Q=[],qi=0,results=[],curCard=null,failedIn=new Set(),failCount={},scope=null;
+function startSession(q,sc){
   if(!q.length){toast('Şu an çalışılacak kart yok');return}
-  Q=q;qi=0;results=[];failedIn=new Set();
+  Q=q;qi=0;results=[];failedIn=new Set();failCount={};scope=sc||null;
   $('prog').innerHTML=Q.map(()=>'<i></i>').join('');
   show('session');nextCard();
 }
@@ -535,7 +604,8 @@ function nextCard(){
     if(c.s2){$('bS2').hidden=false;$('bS2').innerHTML=hl(c.s2,c.f||c.display)}
     else $('bS2').hidden=true;
   }
-  $('btnKnow').classList.toggle('show',!st(c.id));
+  const cs0=st(c.id);
+  $('btnKnow').classList.toggle('show',!cs0||cs0[0]===0);
   const dots=$('prog').children;
   for(let i=0;i<dots.length;i++)dots[i].className=i<qi?(results[i]?'done':'bad'):'';
 }
@@ -545,7 +615,7 @@ $('flip').onclick=()=>{
 };
 function answer(kind){ // 'ok' | 'no' | 'know'
   const c=curCard,s=st(c.id),t=today(),isNew=!s;
-  if(kind==='know'){ setSt(c.id,4,t+INT[4]); S.daily.newDone++; results[qi]=true; qi++; }
+  if(kind==='know'){ setSt(c.id,5,t+INT[5]); if(isNew)S.daily.newDone++; results[qi]=true; qi++; }
   else if(kind==='ok'){
     if(!failedIn.has(c.id)){
       const step=isNew?1:Math.min(s[0]+1,INT.length-1);
@@ -557,8 +627,12 @@ function answer(kind){ // 'ok' | 'no' | 'know'
     setSt(c.id,0,t+1);
     isNew?S.daily.newDone++:S.daily.revDone++;
     results[qi]=false;failedIn.add(c.id);
-    Q.splice(Math.min(qi+3,Q.length),0,c);
-    $('prog').innerHTML=Q.map(()=>'<i></i>').join('');
+    const fc=failCount[c.id]=(failCount[c.id]||0)+1;
+    if(fc<=MAX_REPEAT){
+      if(Q.length-(qi+1)<4)topUp(4);
+      Q.splice(Math.min(qi+4,Q.length),0,c);
+      $('prog').innerHTML=Q.map(()=>'<i></i>').join('');
+    }
     qi++;
   }
   save();nextCard();
@@ -579,6 +653,9 @@ function endSession(){
   const ok=results.filter(Boolean).length;
   $('doneTitle').textContent=ok===results.length?'Temiz deste! 🎯':'Deste bitti!';
   $('doneStats').innerHTML=`${results.length} kart · ${ok} bildin<br>🔥 seri: ${S.streak.count} gün (rekor ${S.streak.best})<br>Bekleyen tekrar: ${dueList().length}`;
+  const more=buildQueue(scope&&scope.unit?{unit:scope.unit}:null);
+  $('btnMore').style.display=more.length?'block':'none';
+  $('btnMore').onclick=()=>startSession(more,scope&&scope.unit?{unit:scope.unit}:null);
   show('done');
   requestAnimationFrame(()=>{$('doneRing').style.strokeDashoffset=414.7*(1-ok/Math.max(1,results.length))});
 }
@@ -589,14 +666,15 @@ $('btnDaily').onclick=()=>startSession(buildQueue(null));
 $('btnSettings').onclick=()=>{renderSettings();show('settings')};
 $('backHome2').onclick=()=>{renderHome();show('home')};
 function npLabel(v){return v>=999?'∞':String(v)}
-function renderSettings(){$('npVal').textContent=npLabel(S.settings.newPerDay)}
-function npStep(d){
-  const i=NP_VALUES.indexOf(S.settings.newPerDay);
-  const ni=Math.min(NP_VALUES.length-1,Math.max(0,i+d));
-  S.settings.newPerDay=NP_VALUES[ni];save();renderSettings();
+function renderSettings(){
+  $('npVal').textContent=npLabel(S.settings.newPerDay);
+  $('rvVal').textContent=npLabel(S.settings.revPerDay);
 }
-$('npMinus').onclick=()=>npStep(-1);
-$('npPlus').onclick=()=>npStep(1);
+function stepVal(arr,cur,d){const i=arr.indexOf(cur);return arr[Math.min(arr.length-1,Math.max(0,i+d))]}
+$('npMinus').onclick=()=>{S.settings.newPerDay=stepVal(NP_VALUES,S.settings.newPerDay,-1);save();renderSettings()};
+$('npPlus').onclick=()=>{S.settings.newPerDay=stepVal(NP_VALUES,S.settings.newPerDay,1);save();renderSettings()};
+$('rvMinus').onclick=()=>{S.settings.revPerDay=stepVal(RV_VALUES,S.settings.revPerDay,-1);save();renderSettings()};
+$('rvPlus').onclick=()=>{S.settings.revPerDay=stepVal(RV_VALUES,S.settings.revPerDay,1);save();renderSettings()};
 $('btnExport').onclick=()=>{
   const blob=new Blob([JSON.stringify(S)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
